@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Survivor Identity — Discover Your Survivor Type</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--red:#c62828;--muted:#aaa;--line:#333;--white:#f4f1ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2b1111 0,#101010 48%);color:var(--white);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,18px);border-bottom:1px solid #ffffff18}
+.logo{font-weight:900;letter-spacing:.12em}.logo span{color:#e34242}.lang button,.btn{border:1px solid #555;background:#222;color:white;border-radius:9px;padding:10px 14px;cursor:pointer}
+main{max-width:850px;margin:0 auto;padding:34px 18px 70px}.hero{text-align:center;padding:38px 12px 28px}.eyebrow{color:#ff7777;letter-spacing:.2em;font-size:.76rem;font-weight:800}.hero h1{font-size:clamp(2.1rem,7vw,4.5rem);line-height:1.02;margin:14px 0}.hero p{color:#c4c0bd;max-width:620px;margin:14px auto 24px}.btn.primary{background:var(--red);border-color:var(--red);font-weight:800;padding:13px 22px}.panel{background:#191919eF;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 60px #0008}.hidden{display:none!important}.progress{height:7px;background:#333;border-radius:9px;overflow:hidden;margin:10px 0 22px}.bar{height:100%;width:0;background:var(--red);transition:width .25s}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}.question{font-size:1.35rem;font-weight:800;margin:16px 0 20px}.answers{display:grid;gap:10px}.answer{width:100%;text-align:start;padding:15px;border:1px solid #454545;background:#222;color:#f4f1ed;border-radius:12px;cursor:pointer}.answer:hover,.answer:focus{border-color:#ed5555;background:#301b1b}.result{text-align:center}.result h2{font-size:2rem;margin:10px 0}.result .type{color:#ff7777;font-weight:800;letter-spacing:.12em}.result p{color:#d0ccca}.score{font-size:2.3rem;font-weight:900;color:#ff7777;margin:12px}.small{font-size:.82rem;color:#999;margin-top:24px}.footer{color:#888;text-align:center;font-size:.8rem;margin-top:25px}a{color:#ff9292}
+@media(max-width:520px){.panel{padding:18px}.hero{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="logo">SURVIVOR <span>IDENTITY</span></div><div class="lang"><button id="langBtn" type="button">العربية</button></div></header>
+<main>
+<section class="hero" id="intro">
+<div class="eyebrow" data-en="THE SURVIVAL PROFILE TEST" data-ar="اختبار ملف الناجي">THE SURVIVAL PROFILE TEST</div>
+<h1 data-en="Who are you when everything falls apart?" data-ar="من تكون عندما ينهار كل شيء؟">Who are you when everything falls apart?</h1>
+<p data-en="Answer 10 scenario-based questions and discover which survival archetype matches your decisions." data-ar="أجب عن 10 أسئلة مبنية على مواقف صعبة، واكتشف أي نمط من الناجين يشبه قراراتك.">Answer 10 scenario-based questions and discover which survival archetype matches your decisions.</p>
+<button class="btn primary" id="startBtn" data-en="START THE TEST" data-ar="ابدأ الاختبار">START THE TEST</button>
+<div class="small" data-en="Unofficial fan-made personality quiz. Not affiliated with any game publisher." data-ar="اختبار جماهيري غير رسمي، ولا يتبع لأي شركة ألعاب.">Unofficial fan-made personality quiz. Not affiliated with any game publisher.</div>
+</section>
+<section class="panel hidden" id="quiz">
+<div class="meta"><span id="stepLabel">QUESTION 1 / 10</span><span id="percent">10%</span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div><div class="answers" id="answers"></div>
+</section>
+<section class="panel result hidden" id="result">
+<div class="eyebrow" data-en="YOUR SURVIVOR PROFILE" data-ar="ملف الناجي الخاص بك">YOUR SURVIVOR PROFILE</div>
+<div class="type" id="type"></div><h2 id="name"></h2><div class="score" id="score"></div><p id="description"></p>
+<button class="btn primary" id="shareBtn" data-en="SHARE RESULT" data-ar="شارك نتيجتك">SHARE RESULT</button>
+<button class="btn" id="againBtn" data-en="TAKE THE TEST AGAIN" data-ar="أعد الاختبار">TAKE THE TEST AGAIN</button>
+<p class="small" id="shareStatus"></p>
+</section>
+<div class="footer">SURVIVOR IDENTITY · An independent fan-made project</div>
+</main>
+<script>
+const questions=[
+{en:"You hear a crash from the next room. What do you do?",ar:"تسمع صوت تحطم في الغرفة المجاورة. ماذا تفعل؟",a:[
+["Check carefully, looking for clues.","أتحقق بحذر وأبحث عن أدلة.",{leon:2,jill:1}],
+["Secure the area and prepare to protect others.","أؤمّن المكان وأستعد لحماية الآخرين.",{chris:2}],
+["Find another route and stay out of sight.","أبحث عن طريق آخر وأتجنب لفت الانتباه.",{ada:2}],
+["Think fast and improvise with what I have.","أفكر بسرعة وأرتجل بما أملكه.",{barry:2}]]},
+{en:"A stranger asks you to trust them during a crisis.",ar:"شخص غريب يطلب منك أن تثق به أثناء الأزمة.",a:[
+["I ask questions and verify their story.","أطرح أسئلة وأتأكد من قصته.",{leon:2,jill:1}],
+["I keep my distance until they prove themselves.","أحافظ على مسافتي حتى يثبت نفسه.",{ada:2}],
+["I give them a chance, but stay alert.","أمنحه فرصة مع البقاء متيقظاً.",{chris:1,barry:1}],
+["I judge by actions, not promises.","أحكم على أفعاله لا وعوده.",{jill:2}]]},
+{en:"Your group is trapped and supplies are running low.",ar:"فريقك محاصر والمؤن بدأت تنفد.",a:[
+["Create a clear plan and assign roles.","أضع خطة واضحة وأوزع الأدوار.",{chris:2}],
+["Search for a practical escape route.","أبحث عن مخرج عملي.",{jill:2}],
+["Take a calculated risk to get supplies.","أخاطر بحساب للحصول على المؤن.",{leon:2}],
+["Slip away, then return with a better option.","أتسلل ثم أعود بخيار أفضل.",{ada:2}]]},
+{en:"Which quality matters most in a dangerous situation?",ar:"ما الصفة الأهم في المواقف الخطرة؟",a:[
+["Courage under pressure.","الشجاعة تحت الضغط.",{chris:2}],
+["Adaptability and quick thinking.","المرونة وسرعة التفكير.",{leon:2}],
+["Patience and observation.","الصبر والملاحظة.",{ada:2}],
+["Loyalty and protecting your people.","الوفاء وحماية من تحب.",{barry:2,jill:1}]]},
+{en:"You discover that someone has hidden important information.",ar:"تكتشف أن شخصاً أخفى معلومات مهمة.",a:[
+["Confront them and demand the truth.","أواجهه وأطلب الحقيقة.",{chris:1,jill:1}],
+["Quietly investigate before reacting.","أحقق بهدوء قبل أن أتصرف.",{ada:2}],
+["Try to understand why they hid it.","أحاول فهم سبب إخفائه.",{leon:2}],
+["Focus on keeping everyone safe first.","أركز أولاً على سلامة الجميع.",{barry:2}]]},
+{en:"A plan suddenly fails. Your first response is…",ar:"فشلت الخطة فجأة. ما أول تصرف لك؟",a:[
+["Take charge and make a new plan.","أتولى القيادة وأضع خطة جديدة.",{chris:2}],
+["Stay calm and find the weak point.","أحافظ على هدوئي وأبحث عن نقطة الضعف.",{jill:2}],
+["Use an unexpected solution.","أستخدم حلاً غير متوقع.",{leon:2}],
+["Disappear from danger and reassess.","أبتعد عن الخطر وأعيد التقييم.",{ada:2}]]},
+{en:"What role do you naturally take in a team?",ar:"ما الدور الذي تميل إليه طبيعياً داخل الفريق؟",a:[
+["The leader who takes responsibility.","القائد الذي يتحمل المسؤولية.",{chris:2}],
+["The problem-solver who finds a way through.","صاحب الحلول الذي يجد مخرجاً.",{leon:2}],
+["The independent specialist.","الشخص المستقل والمتخصص.",{jill:2,ada:1}],
+["The dependable support who watches everyone's back.","الداعم الموثوق الذي يحمي الجميع.",{barry:2}]]},
+{en:"You have one chance to prepare before a mission.",ar:"لديك فرصة واحدة للاستعداد قبل المهمة.",a:[
+["Train and strengthen the whole team.","أدرّب الفريق وأقويه.",{chris:2}],
+["Study the location and plan alternatives.","أدرس الموقع وأجهز بدائل.",{jill:2}],
+["Pack versatile tools and stay flexible.","أجهز أدوات متنوعة وأبقى مرناً.",{leon:2}],
+["Keep the plan simple and keep a secret backup.","أبقي الخطة بسيطة وأجهز احتياطاً سرياً.",{ada:2}]]},
+{en:"Someone you care about is in danger, but helping is risky.",ar:"شخص عزيز عليك في خطر، لكن مساعدته محفوفة بالمخاطر.",a:[
+["I go back for them, whatever it takes.","أعود لإنقاذه مهما كلف الأمر.",{barry:2,chris:1}],
+["I assess the danger and make the rescue count.","أقيّم الخطر وأخطط لإنقاذ فعّال.",{jill:2}],
+["I find a clever way to reach them.","أجد طريقة ذكية للوصول إليه.",{leon:2}],
+["I work from the shadows to get them out.","أعمل من الظل لإخراجه.",{ada:2}]]},
+{en:"What would keep you going after a terrible loss?",ar:"ما الذي يجعلك تواصل بعد خسارة قاسية؟",a:[
+["A promise to protect others.","وعد بحماية الآخرين.",{chris:2,barry:1}],
+["The need to uncover the truth.","الرغبة في كشف الحقيقة.",{jill:2}],
+["The belief that there is always a way forward.","الإيمان بأن هناك دائماً طريقاً للاستمرار.",{leon:2}],
+["My determination to stay one step ahead.","إصراري على البقاء متقدماً بخطوة.",{ada:2}]]}
+];
+const profiles={
+leon:{en:"The Adaptable Hero",ar:"البطل المتكيف",nameEn:"Leon-type survivor",nameAr:"ناجٍ بطابع ليون",descEn:"You stay resourceful under pressure, learn quickly, and find a way forward when plans collapse. Your strength is adaptability with a human side.",descAr:"تحافظ على سرعة البديهة تحت الضغط، وتتعلم بسرعة، وتجد طريقاً عندما تنهار الخطط. قوتك في المرونة مع حس إنساني."},
+chris:{en:"The Protective Leader",ar:"القائد الحامي",nameEn:"Chris-type survivor",nameAr:"ناجٍ بطابع كريس",descEn:"You take responsibility, protect your group, and push through difficult situations. Your strength is determination and leadership.",descAr:"تتحمل المسؤولية وتحمي فريقك وتواصل رغم صعوبة الظروف. قوتك في الإصرار والقيادة."},
+jill:{en:"The Strategic Survivor",ar:"الناجي الاستراتيجي",nameEn:"Jill-type survivor",nameAr:"ناجٍ بطابع جيل",descEn:"You observe, prepare, and solve problems with a cool head. Your strength is independence, discipline, and clear judgment.",descAr:"تلاحظ وتستعد وتحل المشكلات بهدوء. قوتك في الاستقلال والانضباط وحسن التقدير."},
+ada:{en:"The Independent Operator",ar:"الشخصية المستقلة الغامضة",nameEn:"Ada-type survivor",nameAr:"ناجٍ بطابع آدا",descEn:"You value independence, read situations carefully, and prefer having more than one option. Your strength is discretion and strategic thinking.",descAr:"تقدّر استقلاليتك وتقرأ المواقف بعناية وتفضل امتلاك أكثر من خيار. قوتك في التحفظ والتفكير الاستراتيجي."},
+barry:{en:"The Loyal Guardian",ar:"الحارس الوفي",nameEn:"Barry-type survivor",nameAr:"ناجٍ بطابع باري",descEn:"You are dependable and protective, especially when people count on you. Your strength is loyalty, steadiness, and practical support.",descAr:"يمكن الاعتماد عليك وتميل إلى حماية الآخرين، خصوصاً عندما يحتاجون إليك. قوتك في الوفاء والثبات والدعم العملي."}
+};
+let lang="en",index=0,scores={leon:0,chris:0,jill:0,ada:0,barry:0},lastResult=null;
+const $=id=>document.getElementById(id);
+function setLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-en]").forEach(el=>el.textContent=el.dataset[lang]);$("langBtn").textContent=lang==="en"?"العربية":"English";if(!$("quiz").classList.contains("hidden"))renderQuestion();if(!$("result").classList.contains("hidden")&&lastResult)renderResult(lastResult)}
+$("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";setLang()};
+function start(){index=0;scores={leon:0,chris:0,jill:0,ada:0,barry:0};$("intro").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");renderQuestion()}
+function renderQuestion(){const q=questions[index];$("stepLabel").textContent=(lang==="en"?"QUESTION ":"السؤال ")+(index+1)+" / "+questions.length;$("percent").textContent=Math.round((index+1)/questions.length*100)+"%";$("bar").style.width=((index+1)/questions.length*100)+"%";$("question").textContent=q[lang];$("answers").innerHTML="";q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=a[lang];b.onclick=()=>choose(i);$("answers").appendChild(b)})}
+function choose(i){Object.entries(questions[index].a[i][2]).forEach(([k,v])=>scores[k]+=v);index++;if(index<questions.length)renderQuestion();else finish()}
+function finish(){const max=Math.max(...Object.values(scores));const winner=Object.keys(scores).find(k=>scores[k]===max);lastResult={winner,score:Math.round(max/(questions.length*2)*100)};$("quiz").classList.add("hidden");$("result").classList.remove("hidden");renderResult(lastResult)}
+function renderResult(r){const p=profiles[r.winner];$("type").textContent=p[lang];$("name").textContent=p[lang==="en"?"nameEn":"nameAr"];$("score").textContent=(lang==="en"?"Match strength: ":"قوة التطابق: ")+r.score+"%";$("description").textContent=p[lang==="en"?"descEn":"descAr"]}
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("shareBtn").onclick=async()=>{const p=profiles[lastResult.winner];const msg="Survivor Identity: "+p[lang]+" — "+p[lang==="en"?"nameEn":"nameAr"]+" ("+lastResult.score+"%)";try{if(navigator.share)await navigator.share({title:"Survivor Identity",text:msg});else{await navigator.clipboard.writeText(msg);$("shareStatus").textContent=lang==="en"?"Result copied!":"تم نسخ النتيجة!"}}catch(e){}};
+setLang();
+</script>
+</body></html>
